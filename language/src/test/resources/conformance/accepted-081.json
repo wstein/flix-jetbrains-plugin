@@ -1,0 +1,20 @@
+{
+  "consumer": "flix-jetbrains-plugin",
+  "fixtureRevision": "f2bbe194d7c2a09e2f6d16cba3a66040ef6d2b081deb5a8b3bdac2d72396411f",
+  "review": "Flix 0.81 exact differences; identities unchanged from 0.80. The existing 0.80 gates remain independent.",
+  "lanes": {
+    "oracle_conformance": [
+      "declarations__law-declarations-and-lawful-modifier-are-rejected.json|fixtures/negative/declarations__law-declarations-and-lawful-modifier-are-rejected.flix|arity",
+      "declarations__trait-and-instance-with-an-operator-signature.json|fixtures/negative/declarations__trait-and-instance-with-an-operator-signature.flix.Root[0]|arity",
+      "declarations__uses-and-imports.json|fixtures/positive/declarations__uses-and-imports.flix.Root[0]|arity",
+      "identifier__reserved-val.json|fixtures/negative/identifier__reserved-val.flix|arity"
+    ],
+    "recovery_conformance": [
+      "declarations__law-declarations-and-lawful-modifier-are-rejected.json|fixtures/negative/declarations__law-declarations-and-lawful-modifier-are-rejected.flix|arity",
+      "lexical__unterminated-string-interpolation.json|fixtures/negative/lexical__unterminated-string-interpolation.flix|arity",
+      "identifier__reserved-val.json|fixtures/negative/identifier__reserved-val.flix|arity",
+      "identifier__reserved-val.json|fixtures/negative/identifier__reserved-val.flix.Root[0]|kind"
+    ],
+    "diagnostic_conformance": []
+  }
+}

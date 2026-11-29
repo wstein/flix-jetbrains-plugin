@@ -2,6 +2,7 @@ package org.flixlang.intellij.lang.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import org.flixlang.intellij.lang.psi.FlixTypes
 
@@ -63,6 +64,46 @@ object FlixParserUtil : GeneratedParserUtilBase() {
     fun missingMatchBody(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType == FlixTypes.CURLY_L) return false
         builder.error("Expected match body")
+        return true
+    }
+
+    @JvmStatic
+    fun illegalEnum(builder: PsiBuilder, level: Int): Boolean {
+        builder.error("An enum shorthand cannot also have a case body")
+        return true
+    }
+
+    @JvmStatic
+    fun illegalOperationTypeParameters(builder: PsiBuilder, level: Int, body: Parser): Boolean {
+        val marker = builder.mark()
+        if (!body.parse(builder, level + 1)) {
+            marker.rollbackTo()
+            return false
+        }
+        marker.error("Effect operations cannot have type parameters")
+        return true
+    }
+
+    @JvmStatic
+    fun illegalOperationEffect(builder: PsiBuilder, level: Int, body: Parser): Boolean {
+        val marker = builder.mark()
+        if (!body.parse(builder, level + 1)) {
+            marker.rollbackTo()
+            return false
+        }
+        marker.error("Effect operations cannot have an effect annotation")
+        return true
+    }
+
+    @JvmStatic
+    fun missingBinaryOperator(builder: PsiBuilder, level: Int): Boolean {
+        val trivia = setOf(TokenType.WHITE_SPACE, FlixTypes.COMMENT_LINE, FlixTypes.COMMENT_DOC, FlixTypes.COMMENT_BLOCK)
+        var relative = -1
+        while (builder.rawLookup(relative) in trivia) relative--
+        val start = builder.rawTokenTypeStart(relative + 1).coerceAtLeast(0)
+        val gap = builder.originalText.subSequence(start, builder.currentOffset)
+        val newLine = gap.any { it == '\n' || it == '\r' }
+        builder.error(if (newLine) "Expected semicolon" else "Expected binary operator")
         return true
     }
 

@@ -189,6 +189,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6.4.1
       - name: Check real PSI conformance
         run: ./gradlew -p conformance --configuration-cache check
+      - name: Check Flix 0.81 PSI conformance
+        run: ./gradlew -p conformance081 --configuration-cache check
+      - name: Check Flix 0.81 gate rejects mutations
+        shell: bash
+        run: |
+          RUNNER="$RUNNER_TEMP/flix-spec-runner-0.81.jar"
+          curl --fail --location --retry 3 \
+            https://wstein.github.io/flix-spec/maven/io/github/wstein/flix-spec-runner/0.81.0-SNAPSHOT/flix-spec-runner-0.81.0-20261129.204855-1.jar -o "$RUNNER"
+          echo "96482a3abc64a83879e3a2c4c8510131649f5a60158f118ebec8cf2279c692c0  $RUNNER" | sha256sum -c -
+          scripts/verify-conformance-081-gate.sh "$RUNNER"
       - name: Download qualified runner for fault injection
         shell: bash
         run: |

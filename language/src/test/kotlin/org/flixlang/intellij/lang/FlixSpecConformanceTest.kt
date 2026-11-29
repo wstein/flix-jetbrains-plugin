@@ -69,6 +69,17 @@ class FlixSpecConformanceTest : ParsingTestCase("", "flix", FlixParserDefinition
         assertEquals("\\u0000\\u000c", esc("\u0000\u000c"))
     }
 
+    fun testProjectionDoesNotDuplicateMissingOperatorMarker() {
+        val psi = createPsiFile("operator", "def f(): Int32 = { 1 2 }")
+        ensureParsed(psi)
+        assertNotNull(PsiTreeUtil.findChildOfType(psi, PsiErrorElement::class.java))
+        val tree = Json.parse(buildString { project(psi, this) })
+        fun nodes(node: Json): List<Json> = listOf(node) +
+            (node.get("children")?.asArray() ?: emptyList()).flatMap(::nodes)
+        val marker = nodes(tree).single { it.get("kind")?.asString() == "OPERATOR_ERROR" }
+        assertTrue(marker.get("children")!!.asArray().isEmpty())
+    }
+
     fun testProjectionGroupsAndAttachesNativeComments() {
         val source = "// plain\n/// doc\n//// retained\ndef f(): Int32 = 1\n/// orphan\n"
         val psi = createPsiFile("comments", source)
@@ -143,7 +154,10 @@ class FlixSpecConformanceTest : ParsingTestCase("", "flix", FlixParserDefinition
             val children = mutableListOf<Node>()
             var child = ast.firstChildNode
             while (child != null) {
-                if (child.elementType != TokenType.WHITE_SPACE) children.add(convert(child))
+                // OPERATOR_ERROR already models this same zero-width recovery marker.
+                if (child.elementType != TokenType.WHITE_SPACE &&
+                    !(ast.elementType.toString() == "OPERATOR_ERROR" && child.psi is PsiErrorElement && child.textLength == 0)
+                ) children.add(convert(child))
                 child = child.treeNext
             }
             return Node(if (ast.psi is PsiErrorElement) "PsiErrorElement" else ast.elementType.toString(), ast, children)
